@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SafeNet</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oxanium:wght@400;500;600;700;800&display=swap");
+      :root {
+        color-scheme: dark;
+        font-family: Arial, sans-serif;
+      }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        background: #111;
+        color: #fff;
+        z-index: 1;
+        overflow-x: hidden;
+      }
+      main {
+        width: min(560px, calc(100% - 40px));
+        text-align: center;
+        position: relative;
+        z-index: 1;
+      }
+      .title {
+        color: #ff5555;
+        font-size: 50px;
+        margin-bottom: 10px;
+        z-index: 1;
+      }
+      p {
+        margin-top: 0px;
+        font-size: 15px;
+        z-index: 1;
+      }
+      .logo {
+        color: #74c7ff;
+        font-family: "Oxanium", sans-serif;
+        font-weight: 700;
+        margin-bottom: 5px;
+        z-index: 1;
+      }
+      #url {
+        overflow-wrap: anywhere;
+        color: #bbb;
+        margin-bottom: 80px;
+        z-index: 1;
+      }
+      #hero {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 0;
+        pointer-events: none;
+      }
+      #hero canvas {
+        display: block;
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="hero" aria-hidden="true"></div>
+    <main>
+      <svg xmlns="http://www.w3.org/2000/svg" style="display: none">
+        <symbol
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          id="svgrepo-511150"
+        >
+          <g id="svgrepo-511150-1">
+            <path
+              id="svgrepo-511150-2"
+              d="M5.75 5.75L18.25 18.25M12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21Z"
+              stroke="#ff5555"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </g>
+        </symbol>
+      </svg>
+      <svg aria-hidden="true"><use href="#svgrepo-511150" /></svg>
+
+      <h1 class="title">Hold on son.</h1>
+      <p>
+        This page looks dangerous, think<br />
+        twice or walk with open eyes.
+      </p>
+      <p id="url"></p>
+      <h1 class="logo">SafeNet</h1>
+      <p>A safer internet. Always.</p>
+    </main>
+    <script src="matrix-rain.js"></script>
+    <script src="blocked.js"></script>
+  </body>
+</html>

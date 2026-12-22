@@ -7,6 +7,9 @@
     "default_popup": "popup.html",
     "default_title": "SafeNet"
   },
+  "background": {
+    "service_worker": "background.js"
+  },
   "permissions": ["tabs"],
-  "host_permissions": ["https://api.destroy.tools/*"]
+  "host_permissions": ["https://api.destroy.tools/*", "<all_urls>"]
 }
