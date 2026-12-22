@@ -19,6 +19,8 @@ class MatrixRain {
       speed: 50,
       density: 0.7,
       background: "transparent",
+      color: "#00ff41",
+      opacity: 0.32,
     };
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(this.container);
@@ -28,8 +30,10 @@ class MatrixRain {
   }
 
   setOptions(options) {
+    const needsResize =
+      options.fontSize !== undefined || options.density !== undefined;
     Object.assign(this.options, options);
-    this.resize();
+    if (needsResize) this.resize();
   }
 
   resize() {
@@ -68,7 +72,11 @@ class MatrixRain {
     ctx.fillRect(0, 0, this.width, this.height);
     ctx.globalCompositeOperation = "source-over";
     ctx.font = `${fontSize}px monospace`;
-    ctx.fillStyle = "rgba(238, 30, 30, 0.14)";
+    const color = this.options.color;
+    const red = Number.parseInt(color.slice(1, 3), 16);
+    const green = Number.parseInt(color.slice(3, 5), 16);
+    const blue = Number.parseInt(color.slice(5, 7), 16);
+    ctx.fillStyle = `rgba(${red}, ${green}, ${blue}, ${this.options.opacity})`;
 
     for (let i = 0; i < this.columns; i++) {
       const x = i * fontSize;

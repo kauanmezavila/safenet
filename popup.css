@@ -22,6 +22,112 @@ body p {
   margin-bottom: 18px;
 }
 
+.popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.popup-header h1 {
+  margin-top: 0;
+}
+
+button.settings-toggle {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #8b9298;
+  font-size: 18px;
+  opacity: 0.62;
+}
+
+button.settings-toggle:hover,
+button.settings-toggle:focus-visible {
+  color: #d0d7de;
+  opacity: 1;
+  outline: 1px solid #65717c;
+}
+
+.blocking-settings {
+  max-height: 400px;
+  overflow-y: auto;
+  margin: 0 0 16px;
+  padding: 14px;
+  border: 1px solid #414141;
+  border-radius: 8px;
+  background: #1a1a1a;
+}
+
+.blocking-settings[hidden] {
+  display: none;
+}
+
+.blocking-settings h2 {
+  margin: 0 0 12px;
+  color: #74c7ff;
+  font-size: 15px;
+}
+
+.blocking-setting {
+  margin-top: 12px;
+}
+
+.blocking-setting label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  color: #ddd;
+  font-size: 12px;
+}
+
+.blocking-setting output {
+  color: #aaa;
+  font-variant-numeric: tabular-nums;
+}
+
+.blocking-setting input[type="number"],
+.blocking-setting select,
+.blocking-setting textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px;
+  border: 1px solid #555;
+  border-radius: 5px;
+  background: #222;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+}
+
+.blocking-setting select {
+  cursor: pointer;
+}
+
+.blocking-setting textarea {
+  resize: vertical;
+  min-height: 54px;
+}
+
+.settings-hint {
+  margin: 12px 0 4px;
+  color: #9ca3aa;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+#settings-status {
+  display: block;
+  min-height: 14px;
+  color: #8ccfa2;
+  font-size: 11px;
+}
+
 button {
   width: 100%;
   padding: 12px;

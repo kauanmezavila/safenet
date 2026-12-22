@@ -17,3 +17,6 @@ Well, SafeNet is a project born to companion you on every site and if a treat ap
   - If you enter in a minimun suspicious site, SafeNet blocks it
 - Safe links
   - A list of quick safe links
+- Settings
+  - Set Whitelists, Blacklists and minimun score for blocking
+  - Set imparcial mode, here only Whitelisted sites may pass

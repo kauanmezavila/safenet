@@ -266,3 +266,62 @@ if (verifyButton) {
     }
   });
 }
+
+const settingsToggle = document.getElementById("blocking-settings-toggle");
+const settingsPanel = document.getElementById("blocking-settings-panel");
+const settingsStatus = document.getElementById("settings-status");
+const modeInput = document.getElementById("blocking-mode");
+const scoreInput = document.getElementById("minimum-score");
+const blacklistInput = document.getElementById("custom-blacklist");
+const whitelistInput = document.getElementById("custom-whitelist");
+
+function domainsFromText(value) {
+  return [
+    ...new Set(
+      value
+        .split(/[\n,;]+/)
+        .map((domain) => domain.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ];
+}
+
+function textFromDomains(domains) {
+  return Array.isArray(domains) ? domains.join("\n") : "";
+}
+
+if (settingsToggle && settingsPanel) {
+  settingsToggle.addEventListener("click", async () => {
+    settingsPanel.hidden = !settingsPanel.hidden;
+    settingsToggle.setAttribute("aria-expanded", String(!settingsPanel.hidden));
+    if (!settingsPanel.hidden) {
+      const { blockingSettings = {} } =
+        await chrome.storage.local.get("blockingSettings");
+      modeInput.value = blockingSettings.mode ?? "standard";
+      scoreInput.value = blockingSettings.minimumScore ?? 2;
+      blacklistInput.value = textFromDomains(blockingSettings.blacklist);
+      whitelistInput.value = textFromDomains(blockingSettings.whitelist);
+    }
+  });
+
+  const saveSettings = async () => {
+    const score = Number(scoreInput.value);
+    if (!Number.isFinite(score) || score < 0) {
+      settingsStatus.textContent = "Set a valid score between 0-100";
+      return;
+    }
+    await chrome.storage.local.set({
+      blockingSettings: {
+        mode: modeInput.value,
+        minimumScore: score,
+        blacklist: domainsFromText(blacklistInput.value),
+        whitelist: domainsFromText(whitelistInput.value),
+      },
+    });
+    settingsStatus.textContent = "Preferences saved";
+  };
+
+  for (const input of [modeInput, scoreInput, blacklistInput, whitelistInput]) {
+    input.addEventListener("change", saveSettings);
+  }
+}
