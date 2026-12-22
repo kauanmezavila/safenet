@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SafeNet</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <h1>SafeNet</h1>
+      <p>A safer internet. Always.</p>
+
+      <button id="getUrl">Verify</button>
+
+      <span id="status"></span>
+
+      <div class="gauge">
+        <svg viewBox="0 0 240 140">
+          <path class="gauge-bg" d="M 25 120 A 95 95 0 0 1 215 120" />
+
+          <path
+            id="gauge"
+            class="gauge-progress"
+            pathLength="100"
+            d="M 25 120 A 95 95 0 0 1 215 120"
+          />
+        </svg>
+
+        <div id="value" class="gauge-value">0%</div>
+        <div id="severity" class="gauge-severity">Normal</div>
+      </div>
+      <hr id="line" class="gauge-line" />
+      <div id="date" class="gauge-date">Click in "Verify" to check</div>
+      <div id="where" class="gauge-where"></div>
+      <div id="flags" class="gauge-flags"></div>
+      <a class="secondary-link" href="secondary.html">Open Safe Links</a>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
