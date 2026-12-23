@@ -241,7 +241,7 @@ if (verifyButton) {
 
     try {
       button.disabled = true;
-      button.textContent = "Verifiyng...";
+      button.textContent = "Verifying...";
       status.textContent = "";
 
       const [activeTab] = await chrome.tabs.query({

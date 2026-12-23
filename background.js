@@ -99,3 +99,33 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => pendingChecks.delete(tabId));
+
+const LINK_CHECK_MENU_ID = "safenet-check-link";
+
+function createLinkCheckMenu() {
+  chrome.contextMenus.create({
+    id: LINK_CHECK_MENU_ID,
+    title: "Conferir link com SafeNet",
+    contexts: ["link"],
+  }, () => {
+    // The menu may already exist when the service worker wakes again.
+    if (chrome.runtime.lastError) {
+      chrome.contextMenus.update(LINK_CHECK_MENU_ID, {
+        title: "Conferir link com SafeNet",
+        contexts: ["link"],
+      });
+    }
+  });
+}
+
+chrome.runtime.onInstalled.addListener(createLinkCheckMenu);
+chrome.runtime.onStartup.addListener(createLinkCheckMenu);
+createLinkCheckMenu();
+
+chrome.contextMenus.onClicked.addListener(async (info) => {
+  if (info.menuItemId !== LINK_CHECK_MENU_ID || !info.linkUrl) return;
+  const resultPage = new URL(chrome.runtime.getURL("link-check.html"));
+  resultPage.searchParams.set("url", info.linkUrl);
+  await chrome.tabs.create({ url: resultPage.href });
+
+});

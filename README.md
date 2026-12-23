@@ -13,6 +13,7 @@ Well, SafeNet is a project born to companion you on every site and if a treat ap
 
 - URL Verification
   - Verifies the URL and brings a breakdown of it safety
+  - Preverification on clickable links
 - URL Blocking
   - If you enter in a minimun suspicious site, SafeNet blocks it
 - Safe links

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SafeNet | Link check</title>
+    <link rel="stylesheet" href="link-check.css" />
+  </head>
+  <body>
+    <main class="card">
+      <h1>SafeNet</h1>
+      <p>Link check</p>
+      <h2 id="result-heading" aria-live="polite">Checking link…</h2>
+      <p id="url" class="url"></p>
+      <dl id="details" hidden>
+        <div>
+          <dt>Result</dt>
+          <dd id="verdict"></dd>
+        </div>
+        <div>
+          <dt>Score</dt>
+          <dd id="score"></dd>
+        </div>
+        <div>
+          <dt>Severity</dt>
+          <dd id="severity"></dd>
+        </div>
+      </dl>
+    </main>
+    <script src="link-check.js"></script>
+  </body>
+</html>
