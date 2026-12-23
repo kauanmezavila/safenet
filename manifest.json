@@ -10,6 +10,13 @@
   "background": {
     "service_worker": "background.js"
   },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["page-links.js"],
+      "run_at": "document_idle"
+    }
+  ],
   "permissions": ["tabs", "storage", "contextMenus"],
   "host_permissions": ["https://api.destroy.tools/*", "<all_urls>"]
 }

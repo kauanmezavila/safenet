@@ -77,6 +77,60 @@ button.settings-toggle:focus-visible {
   margin-top: 12px;
 }
 
+.blocking-setting-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.blocking-setting-toggle label {
+  margin: 0;
+  cursor: pointer;
+}
+
+.blocking-setting-toggle input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  border: 1px solid #626b75;
+  border-radius: 999px;
+  background: #343a40;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.blocking-setting-toggle input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e8edf2;
+  box-shadow: 0 1px 3px #0008;
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+.blocking-setting-toggle input[type="checkbox"]:checked {
+  border-color: #74c7ff;
+  background: #287bb2;
+}
+
+.blocking-setting-toggle input[type="checkbox"]:checked::before {
+  transform: translateX(16px);
+  background: #fff;
+}
+
+.blocking-setting-toggle input[type="checkbox"]:focus-visible {
+  outline: 2px solid #b5e2ff;
+  outline-offset: 3px;
+}
+
 .blocking-setting label {
   display: flex;
   align-items: center;

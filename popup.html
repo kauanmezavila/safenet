@@ -29,6 +29,10 @@
         hidden
       >
         <h2>Block settings</h2>
+        <div class="blocking-setting blocking-setting-toggle">
+          <label for="page-link-blocking">Bloquear links da página</label>
+          <input id="page-link-blocking" type="checkbox" />
+        </div>
         <div class="blocking-setting">
           <label for="blocking-mode">Mode</label>
           <select id="blocking-mode">
@@ -61,6 +65,14 @@
             id="custom-whitelist"
             rows="3"
             placeholder="math-site.com&#10;site-for-kids.xyz"
+          ></textarea>
+        </div>
+        <div class="blocking-setting">
+          <label for="blocked-words">Words to block</label>
+          <textarea
+            id="blocked-words"
+            rows="3"
+            placeholder="word one&#10;word two"
           ></textarea>
         </div>
         <span id="settings-status" role="status" aria-live="polite"></span>

@@ -284,9 +284,11 @@ const settingsToggle = document.getElementById("blocking-settings-toggle");
 const settingsPanel = document.getElementById("blocking-settings-panel");
 const settingsStatus = document.getElementById("settings-status");
 const modeInput = document.getElementById("blocking-mode");
+const pageLinkBlockingInput = document.getElementById("page-link-blocking");
 const scoreInput = document.getElementById("minimum-score");
 const blacklistInput = document.getElementById("custom-blacklist");
 const whitelistInput = document.getElementById("custom-whitelist");
+const blockedWordsInput = document.getElementById("blocked-words");
 
 function domainsFromText(value) {
   return [
@@ -311,9 +313,11 @@ if (settingsToggle && settingsPanel) {
       const { blockingSettings = {} } =
         await chrome.storage.local.get("blockingSettings");
       modeInput.value = blockingSettings.mode ?? "standard";
+      pageLinkBlockingInput.checked = blockingSettings.pageLinkBlocking ?? true;
       scoreInput.value = blockingSettings.minimumScore ?? 2;
       blacklistInput.value = textFromDomains(blockingSettings.blacklist);
       whitelistInput.value = textFromDomains(blockingSettings.whitelist);
+      blockedWordsInput.value = textFromDomains(blockingSettings.blockedWords);
     }
   });
 
@@ -326,15 +330,17 @@ if (settingsToggle && settingsPanel) {
     await chrome.storage.local.set({
       blockingSettings: {
         mode: modeInput.value,
+        pageLinkBlocking: pageLinkBlockingInput.checked,
         minimumScore: score,
         blacklist: domainsFromText(blacklistInput.value),
         whitelist: domainsFromText(whitelistInput.value),
+        blockedWords: domainsFromText(blockedWordsInput.value),
       },
     });
     settingsStatus.textContent = "Preferences saved";
   };
 
-  for (const input of [modeInput, scoreInput, blacklistInput, whitelistInput]) {
+  for (const input of [modeInput, pageLinkBlockingInput, scoreInput, blacklistInput, whitelistInput, blockedWordsInput]) {
     input.addEventListener("change", saveSettings);
   }
 }

@@ -123,6 +123,38 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 
 chrome.tabs.onRemoved.addListener((tabId) => pendingChecks.delete(tabId));
 
+// Page content scripts use the same SafeNet policy as top-level navigation.
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type !== "safenet-check-page-links" || !Array.isArray(message.urls)) return;
+  (async () => {
+    const { blockingSettings = {} } = await chrome.storage.local.get("blockingSettings");
+    if (blockingSettings.pageLinkBlocking === false) {
+      sendResponse({ results: [] });
+      return;
+    }
+    const urls = [...new Set(message.urls)].filter((value) => typeof value === "string");
+    const results = await Promise.all(urls.map(async (value) => {
+      try {
+        const url = new URL(value);
+        if (!["http:", "https:"].includes(url.protocol)) return { url: value, blocked: false };
+        if (domainMatches(url.hostname, blockingSettings.whitelist)) return { url: value, blocked: false };
+        if (blockingSettings.mode === "imparcial" || domainMatches(url.hostname, blockingSettings.blacklist)) {
+          return { url: value, blocked: true };
+        }
+        const data = await consultUrl(value);
+        const score = getRiskScore(data || {});
+        const minimum = Number(blockingSettings.minimumScore ?? 2);
+        return { url: value, blocked: score !== null && score >= minimum };
+      } catch (error) {
+        console.warn("SafeNet could not check a page link:", error);
+        return { url: value, blocked: false };
+      }
+    }));
+    sendResponse({ results });
+  })();
+  return true;
+});
+
 const LINK_CHECK_MENU_ID = "safenet-check-link";
 
 function createLinkCheckMenu() {
