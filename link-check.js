@@ -73,6 +73,29 @@ async function showLinkCheck() {
             : "Blacklisted",
       };
     } else {
+      let listedInOpenPhish = false;
+      try {
+        const feedResponse = await fetch(
+          "https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt",
+        );
+        if (feedResponse.ok) {
+          listedInOpenPhish = (await feedResponse.text())
+            .split(/\r?\n/)
+            .some((line) => {
+              try {
+                return new URL(line.trim()).href === url.href;
+              } catch {
+                return false;
+              }
+            });
+        }
+      } catch (error) {
+        console.warn("Could not check the OpenPhish feed:", error);
+      }
+      if (listedInOpenPhish) {
+        verdict = "danger";
+        data = { severity: "OpenPhish", risk_score: 2, listed_in: "OpenPhish" };
+      } else {
       const params = new URLSearchParams({ domain: url.hostname });
       const response = await fetch(
         `https://api.destroy.tools/v1/check?${params}`,
@@ -84,6 +107,7 @@ async function showLinkCheck() {
       const score = typeof raw === "boolean" ? (raw ? 2 : 0) : Number(raw);
       const minimum = Number(blockingSettings.minimumScore ?? 2);
       verdict = Number.isFinite(score) && score >= minimum ? "danger" : "safe";
+      }
     }
 
     heading.textContent =

@@ -2,6 +2,14 @@ async function consultUrl(url) {
   const parsedUrl = new URL(url);
   if (!["http:", "https:"].includes(parsedUrl.protocol)) return null;
 
+  try {
+    if (await isOpenPhishListed(parsedUrl)) {
+      return { severity: "OpenPhish", risk_score: 2, listed_in: "OpenPhish" };
+    }
+  } catch (error) {
+    console.warn("Could not check the OpenPhish feed:", error);
+  }
+
   const params = new URLSearchParams({ domain: parsedUrl.hostname });
   const response = await fetch(
     `https://api.destroy.tools/v1/check?${params.toString()}`,
@@ -12,6 +20,21 @@ async function consultUrl(url) {
   }
 
   return response.json();
+}
+
+let openPhishFeedCache;
+let openPhishFeedFetchedAt = 0;
+async function isOpenPhishListed(parsedUrl) {
+  // Cache the public feed for five minutes to avoid downloading it for every tab.
+  if (!openPhishFeedCache || Date.now() - openPhishFeedFetchedAt > 5 * 60 * 1000) {
+    const response = await fetch("https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt");
+    if (!response.ok) throw new Error(`OpenPhish feed returned HTTP ${response.status}`);
+    openPhishFeedCache = new Set((await response.text()).split(/\r?\n/).map((line) => {
+      try { return new URL(line.trim()).href; } catch { return ""; }
+    }).filter(Boolean));
+    openPhishFeedFetchedAt = Date.now();
+  }
+  return openPhishFeedCache.has(parsedUrl.href);
 }
 
 function getRiskScore(data) {

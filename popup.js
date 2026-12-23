@@ -1,5 +1,18 @@
 async function consultUrl(url) {
-  const domain = new URL(url).hostname;
+  const parsedUrl = new URL(url);
+  const domain = parsedUrl.hostname;
+
+  try {
+    const feedResponse = await fetch("https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt");
+    if (feedResponse.ok) {
+      const listed = (await feedResponse.text()).split(/\r?\n/).some((line) => {
+        try { return new URL(line.trim()).href === parsedUrl.href; } catch { return false; }
+      });
+      if (listed) return { risk_score: 2, severity: "OpenPhish", listed_in: "OpenPhish", flags: ["openphish"] };
+    }
+  } catch (error) {
+    console.warn("Could not check the OpenPhish feed:", error);
+  }
 
   const params = new URLSearchParams({
     domain: domain,
