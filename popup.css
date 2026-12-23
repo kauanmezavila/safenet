@@ -218,9 +218,10 @@ button {
   margin-right: auto;
   margin-left: auto;
   margin-top: 10px;
-  background-color: #505050;
+  background-color: #292929;
   padding: 8px 10px;
   border-radius: 6px;
+  font-weight: bolder;
 }
 
 .gauge-flags:empty {
