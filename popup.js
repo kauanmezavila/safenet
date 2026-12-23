@@ -3,12 +3,24 @@ async function consultUrl(url) {
   const domain = parsedUrl.hostname;
 
   try {
-    const feedResponse = await fetch("https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt");
+    const feedResponse = await fetch(
+      "https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt",
+    );
     if (feedResponse.ok) {
       const listed = (await feedResponse.text()).split(/\r?\n/).some((line) => {
-        try { return new URL(line.trim()).href === parsedUrl.href; } catch { return false; }
+        try {
+          return new URL(line.trim()).href === parsedUrl.href;
+        } catch {
+          return false;
+        }
       });
-      if (listed) return { risk_score: 2, severity: "OpenPhish", listed_in: "OpenPhish", flags: ["openphish"] };
+      if (listed)
+        return {
+          risk_score: 2,
+          severity: "OpenPhish",
+          listed_in: "OpenPhish",
+          flags: ["openphish"],
+        };
     }
   } catch (error) {
     console.warn("Could not check the OpenPhish feed:", error);
@@ -285,6 +297,7 @@ const settingsPanel = document.getElementById("blocking-settings-panel");
 const settingsStatus = document.getElementById("settings-status");
 const modeInput = document.getElementById("blocking-mode");
 const pageLinkBlockingInput = document.getElementById("page-link-blocking");
+const serviceBadgeInput = document.getElementById("service-badge");
 const scoreInput = document.getElementById("minimum-score");
 const blacklistInput = document.getElementById("custom-blacklist");
 const whitelistInput = document.getElementById("custom-whitelist");
@@ -314,6 +327,7 @@ if (settingsToggle && settingsPanel) {
         await chrome.storage.local.get("blockingSettings");
       modeInput.value = blockingSettings.mode ?? "standard";
       pageLinkBlockingInput.checked = blockingSettings.pageLinkBlocking ?? true;
+      serviceBadgeInput.checked = blockingSettings.serviceBadge ?? true;
       scoreInput.value = blockingSettings.minimumScore ?? 2;
       blacklistInput.value = textFromDomains(blockingSettings.blacklist);
       whitelistInput.value = textFromDomains(blockingSettings.whitelist);
@@ -331,6 +345,7 @@ if (settingsToggle && settingsPanel) {
       blockingSettings: {
         mode: modeInput.value,
         pageLinkBlocking: pageLinkBlockingInput.checked,
+        serviceBadge: serviceBadgeInput.checked,
         minimumScore: score,
         blacklist: domainsFromText(blacklistInput.value),
         whitelist: domainsFromText(whitelistInput.value),
@@ -340,7 +355,15 @@ if (settingsToggle && settingsPanel) {
     settingsStatus.textContent = "Preferences saved";
   };
 
-  for (const input of [modeInput, pageLinkBlockingInput, scoreInput, blacklistInput, whitelistInput, blockedWordsInput]) {
+  for (const input of [
+    modeInput,
+    pageLinkBlockingInput,
+    serviceBadgeInput,
+    scoreInput,
+    blacklistInput,
+    whitelistInput,
+    blockedWordsInput,
+  ]) {
     input.addEventListener("change", saveSettings);
   }
 }

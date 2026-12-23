@@ -1,6 +1,14 @@
 (() => {
-  const host = document.createElement("div");
-  host.id = "meu-selo-host";
+  let host;
+  function setBadgeVisible(visible) {
+    if (!visible) {
+      host?.remove();
+      host = null;
+      return;
+    }
+    if (host?.isConnected) return;
+    host = document.createElement("div");
+  host.id = "badge";
   host.style.cssText = `
   position: fixed;
   bottom: 20px;
@@ -46,15 +54,13 @@
   <span>Protected by <b>SafeNet</b></span>
 `;
 
-  selo.addEventListener("click", () => {
-    // ação ao clicar no selo
-    alert("Selo clicado!");
-  });
-
   shadow.append(style, selo);
-  document.body.appendChild(host);
+  (document.body || document.documentElement).appendChild(host);
+  }
 
-  // dps da qui é morte
+  chrome.storage.local.get("blockingSettings").then(({ blockingSettings = {} }) => {
+    setBadgeVisible(blockingSettings.serviceBadge ?? true);
+  });
 
   const checked = new Set();
   const marked = new WeakSet();
@@ -200,6 +206,7 @@
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local" || !changes.blockingSettings) return;
+    setBadgeVisible(changes.blockingSettings.newValue?.serviceBadge ?? true);
     if (changes.blockingSettings.newValue?.pageLinkBlocking === false) {
       for (const [notice, anchor] of replaced) {
         if (notice.isConnected) notice.replaceWith(anchor);
