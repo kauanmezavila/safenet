@@ -12,11 +12,17 @@
   },
   "content_scripts": [
     {
-      "matches": ["http://*/*", "https://*/*"],
+      "matches": ["http://*/*", "https://*/*", "file:///*"],
       "js": ["page-links.js"],
       "run_at": "document_idle"
     }
   ],
   "permissions": ["tabs", "storage", "contextMenus"],
-  "host_permissions": ["https://api.destroy.tools/*", "<all_urls>"]
+  "host_permissions": ["https://api.destroy.tools/*", "<all_urls>"],
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
 }

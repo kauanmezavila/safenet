@@ -5,25 +5,87 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SafeNet — arquivo de teste</title>
     <style>
-      body { max-width: 720px; margin: 48px auto; padding: 0 20px; font: 16px/1.6 system-ui, sans-serif; color: #20242a; }
-      .notice { padding: 12px 16px; background: #fff4d6; border-left: 4px solid #d99500; }
-      li { margin: 12px 0; }
+      body {
+        max-width: 720px;
+        margin: 48px auto;
+        padding: 0 20px;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        color: #20242a;
+      }
+      .notice {
+        padding: 12px 16px;
+        background: #fff4d6;
+        border-left: 4px solid #d99500;
+      }
+      li {
+        margin: 12px 0;
+      }
     </style>
   </head>
   <body>
     <h1>Arquivo confidencial (100% fictício)</h1>
-    <p><strong>Documento de brincadeira para testar censura de palavras.</strong> Não contém informação real nem afirmações sobre pessoas reais.</p>
+    <p>
+      <strong>Documento de brincadeira para testar censura de palavras.</strong>
+      Não contém informação real nem afirmações sobre pessoas reais.
+    </p>
     <h2>Trecho do relatório</h2>
-    <p>O agente encontrou uma bagunça do caramba no escritório: café derramado, um teclado quebrado e um bilhete dizendo “que merda aconteceu aqui?”. Alguém gritou “porra, perdi meu crachá!”, enquanto outra pessoa respondeu “caralho, olha essa papelada!”. No fim, o relatório concluiu: “foi uma baita zona, que saco, deu tudo errado e esse plano foi pro inferno”.</p>
-    <p>Palavras para colocar na lista: <strong>caramba, merda, porra, caralho, saco, inferno, deu tudo errado</strong>.</p>
-    <p>Você também pode testar frases com acentos e espaços, como <strong>papelada secreta</strong> ou <strong>café derramado</strong>.</p>
-    <p class="notice"><strong>Teste do SafeNet:</strong> os destinos abaixo aparecem na feed pública OpenPhish consultada em 23/12/2026. Não clique neles; esta página serve para observar se a extensão troca os links por avisos.</p>
+    <p>
+      O agente encontrou uma bagunça do caramba no escritório: café derramado,
+      um teclado quebrado e um bilhete dizendo “que merda aconteceu aqui?”.
+      Alguém gritou “porra, perdi meu crachá!”, enquanto outra pessoa respondeu
+      “caralho, olha essa papelada!”. No fim, o relatório concluiu: “foi uma
+      baita zona, que saco, deu tudo errado e esse plano foi pro inferno”.
+    </p>
+    <p>
+      Palavras para colocar na lista:
+      <strong
+        >caramba, merda, porra, caralho, saco, inferno, deu tudo errado</strong
+      >.
+    </p>
+    <p>
+      Você também pode testar frases com acentos e espaços, como
+      <strong>papelada secreta</strong> ou <strong>café derramado</strong>.
+    </p>
+    <h2>Links de teste com redirect</h2>
+    <p>
+      Passe o mouse sobre estes links. O balão deve trocar o endereço do
+      redirecionador pelo destino final:
+    </p>
+    <ul>
+      <li>
+        Redireciona para Example:
+        <a
+          href="https://httpbin.org/redirect-to?url=https%3A%2F%2Fexample.com%2F"
+          >abrir destino de teste</a
+        >
+      </li>
+    </ul>
+    <p class="notice">
+      <strong>Teste do SafeNet:</strong> os destinos abaixo aparecem na feed
+      pública OpenPhish consultada em 23/12/2026. Não clique neles; esta página
+      serve para observar se a extensão troca os links por avisos.
+    </p>
     <h2>Links para verificar</h2>
     <ul>
-      <li>Confira as novidades da plataforma: <a href="https://info-facebook.blogspot.com/">saiba mais</a></li>
-      <li>Veja o acompanhamento de uma encomenda: <a href="http://www.www-uspstracking.com/">acompanhar pedido</a></li>
-      <li>Leia o comunicado sobre sua conta: <a href="http://microsoftsignin.azurewebsites.net/">abrir comunicado</a></li>
+      <li>
+        Confira as novidades da plataforma:
+        <a href="https://info-facebook.blogspot.com/">saiba mais</a>
+      </li>
+      <li>
+        Veja o acompanhamento de uma encomenda:
+        <a href="http://www.www-uspstracking.com/">acompanhar pedido</a>
+      </li>
+      <li>
+        Leia o comunicado sobre sua conta:
+        <a href="http://microsoftsignin.azurewebsites.net/">abrir comunicado</a>
+      </li>
     </ul>
-    <p>Os nomes exibidos são texto comum; o endereço real fica no destino do link. Isso ajuda a demonstrar por que a extensão deve verificar o destino, e não só o texto visível.</p>
+    <p>
+      Os nomes exibidos são texto comum; o endereço real fica no destino do
+      link. Isso ajuda a demonstrar por que a extensão deve verificar o destino,
+      e não só o texto visível.
+    </p>
   </body>
 </html>

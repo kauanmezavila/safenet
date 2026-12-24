@@ -191,6 +191,25 @@ chrome.tabs.onRemoved.addListener((tabId) => pendingChecks.delete(tabId));
 
 // Page content scripts use the same SafeNet policy as top-level navigation.
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === "safenet-resolve-url" && typeof message.url === "string") {
+    (async () => {
+      try {
+        const target = new URL(message.url);
+        if (!["http:", "https:"].includes(target.protocol)) {
+          throw new Error("Only HTTP and HTTPS URLs can be resolved");
+        }
+        const response = await fetch(target.href, {
+          method: "HEAD",
+          redirect: "follow",
+        });
+        sendResponse({ url: response.url || target.href });
+      } catch (error) {
+        sendResponse({ error: error.message || "Could not resolve URL" });
+      }
+    })();
+    return true;
+  }
+
   if (
     message?.type !== "safenet-check-page-links" ||
     !Array.isArray(message.urls)

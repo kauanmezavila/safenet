@@ -3,6 +3,15 @@ async function incrementSafetyCounter() {
   await chrome.storage.local.set({ safetyCounter: Number(safetyCounter) + 1 });
 }
 
+async function resolveUrl(url) {
+  const response = await chrome.runtime.sendMessage({
+    type: "safenet-resolve-url",
+    url,
+  });
+  if (!response?.url) throw new Error(response?.error || "Could not resolve URL");
+  return response.url;
+}
+
 (() => {
   let host;
   function setBadgeVisible(visible) {
@@ -73,6 +82,118 @@ async function incrementSafetyCounter() {
   const marked = new WeakSet();
   const replaced = new Map();
   const replacedText = new Map();
+  const resolvedUrlCache = new Map();
+  const destinationTooltip = document.createElement("div");
+  destinationTooltip.setAttribute("role", "tooltip");
+  destinationTooltip.style.cssText = `
+    position: fixed;
+    z-index: 2147483647;
+    display: none;
+    max-width: min(420px, calc(100vw - 24px));
+    padding: 7px 10px;
+    border: 1px solid #74c7ff;
+    border-radius: 6px;
+    background: #111;
+    color: #fff;
+    box-shadow: 0 3px 12px #0008;
+    font: 12px/1.4 sans-serif;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  `;
+  const destinationText = document.createElement("span");
+  const destinationArrow = document.createElement("span");
+  destinationArrow.style.cssText = `
+    position: absolute;
+    top: -6px;
+    width: 10px;
+    height: 10px;
+    border-top: 1px solid #74c7ff;
+    border-left: 1px solid #74c7ff;
+    background: #111;
+    transform: rotate(45deg);
+  `;
+  destinationTooltip.append(destinationText, destinationArrow);
+  (document.body || document.documentElement).appendChild(destinationTooltip);
+
+  let hoveredLink = null;
+  let tooltipRequest = 0;
+
+  function positionDestinationTooltip(link) {
+    if (!link || !destinationTooltip.offsetWidth) return;
+    const rect = link.getBoundingClientRect();
+    const width = destinationTooltip.offsetWidth;
+    const height = destinationTooltip.offsetHeight;
+    const left = Math.max(
+      8,
+      Math.min(
+        rect.left + rect.width / 2 - width / 2,
+        window.innerWidth - width - 8,
+      ),
+    );
+    const fitsBelow = rect.bottom + height + 10 <= window.innerHeight - 8;
+    const top = fitsBelow
+      ? rect.bottom + 10
+      : Math.max(8, rect.top - height - 10);
+
+    destinationTooltip.style.left = `${left}px`;
+    destinationTooltip.style.top = `${top}px`;
+    destinationArrow.style.left = `${Math.max(12, Math.min(rect.left + rect.width / 2 - left - 5, width - 22))}px`;
+    destinationArrow.style.top = fitsBelow ? "-6px" : "auto";
+    destinationArrow.style.bottom = fitsBelow ? "auto" : "-6px";
+    destinationArrow.style.transform = fitsBelow ? "rotate(45deg)" : "rotate(225deg)";
+  }
+
+  document.addEventListener(
+    "pointerover",
+    (event) => {
+      const link = event.target.closest?.("a[href]");
+      if (!link || link === hoveredLink) return;
+
+      hoveredLink = link;
+      const request = ++tooltipRequest;
+      let target;
+      try {
+        target = new URL(link.href, location.href).href;
+      } catch {
+        return;
+      }
+
+      destinationText.textContent = `Destination: ${target}`;
+      destinationTooltip.style.display = "block";
+      positionDestinationTooltip(link);
+
+      const cachedTarget = resolvedUrlCache.get(target);
+      const resolution = cachedTarget
+        ? Promise.resolve(cachedTarget)
+        : resolveUrl(target).then((resolved) => {
+            resolvedUrlCache.set(target, resolved);
+            return resolved;
+          });
+      resolution
+        .then((resolved) => {
+          if (request === tooltipRequest && hoveredLink === link) {
+            destinationText.textContent = `Destination: ${resolved}`;
+            positionDestinationTooltip(link);
+          }
+        })
+        .catch(() => {});
+    },
+    true,
+  );
+
+  window.addEventListener("scroll", () => positionDestinationTooltip(hoveredLink), true);
+  window.addEventListener("resize", () => positionDestinationTooltip(hoveredLink));
+
+  document.addEventListener(
+    "pointerout",
+    (event) => {
+      if (!hoveredLink || hoveredLink.contains(event.relatedTarget)) return;
+      hoveredLink = null;
+      tooltipRequest += 1;
+      destinationTooltip.style.display = "none";
+    },
+    true,
+  );
 
   function findLinks(root = document) {
     const anchors = [
