@@ -245,6 +245,17 @@ if (document.getElementById("links")) {
   createLinks(secondaryLinks, "links");
 }
 
+async function loadSafetyCounter() {
+  const { safetyCounter = 0 } =
+    await chrome.storage.local.get("safetyCounter");
+  const counter = document.getElementById("counter");
+  if (counter) counter.textContent = `Countered threats: ${safetyCounter}`;
+}
+
+loadSafetyCounter().catch((error) => {
+  console.error("Could not load the safety counter:", error);
+});
+
 function setGauge(percent) {
   const gauge = document.getElementById("gauge");
   const value = document.getElementById("value");
@@ -613,7 +624,8 @@ if (settingsToggle && settingsPanel) {
             currentProfileChange !== profileChangeVersion ||
             profileInput.value !== "addict" ||
             editVersionWhenLoadingStarted !== settingsEditVersion
-          ) return;
+          )
+            return;
 
           await chrome.storage.local.set({ antiAddictBlacklist: domains });
           settingsStatus.textContent = "Anti-Addict blocklist loaded";

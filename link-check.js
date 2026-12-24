@@ -96,17 +96,18 @@ async function showLinkCheck() {
         verdict = "danger";
         data = { severity: "OpenPhish", risk_score: 2, listed_in: "OpenPhish" };
       } else {
-      const params = new URLSearchParams({ domain: url.hostname });
-      const response = await fetch(
-        `https://api.destroy.tools/v1/check?${params}`,
-      );
-      if (!response.ok)
-        throw new Error(`SafeNet API returned HTTP ${response.status}.`);
-      data = await response.json();
-      const raw = data.risk_score ?? data.heuristic_score ?? data.suspicious;
-      const score = typeof raw === "boolean" ? (raw ? 2 : 0) : Number(raw);
-      const minimum = Number(blockingSettings.minimumScore ?? 2);
-      verdict = Number.isFinite(score) && score >= minimum ? "danger" : "safe";
+        const params = new URLSearchParams({ domain: url.hostname });
+        const response = await fetch(
+          `https://api.destroy.tools/v1/check?${params}`,
+        );
+        if (!response.ok)
+          throw new Error(`SafeNet API returned HTTP ${response.status}.`);
+        data = await response.json();
+        const raw = data.risk_score ?? data.heuristic_score ?? data.suspicious;
+        const score = typeof raw === "boolean" ? (raw ? 2 : 0) : Number(raw);
+        const minimum = Number(blockingSettings.minimumScore ?? 2);
+        verdict =
+          Number.isFinite(score) && score >= minimum ? "danger" : "safe";
       }
     }
 

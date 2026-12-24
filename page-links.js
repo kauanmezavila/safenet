@@ -1,3 +1,8 @@
+async function incrementSafetyCounter() {
+  const { safetyCounter = 0 } = await chrome.storage.local.get("safetyCounter");
+  await chrome.storage.local.set({ safetyCounter: Number(safetyCounter) + 1 });
+}
+
 (() => {
   let host;
   function setBadgeVisible(visible) {
@@ -8,17 +13,17 @@
     }
     if (host?.isConnected) return;
     host = document.createElement("div");
-  host.id = "badge";
-  host.style.cssText = `
+    host.id = "badge";
+    host.style.cssText = `
   position: fixed;
   bottom: 20px;
   right: 0px;
   z-index: 2147483647;
 `;
-  const shadow = host.attachShadow({ mode: "closed" });
+    const shadow = host.attachShadow({ mode: "closed" });
 
-  const style = document.createElement("style");
-  style.textContent = `
+    const style = document.createElement("style");
+    style.textContent = `
   .selo {
     display: flex;
     align-items: center;
@@ -38,9 +43,9 @@
   }
 `;
 
-  const selo = document.createElement("div");
-  selo.className = "selo";
-  selo.innerHTML = `
+    const selo = document.createElement("div");
+    selo.className = "selo";
+    selo.innerHTML = `
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" id="svgrepo-326343">
     <path fill-rule="evenodd" clip-rule="evenodd" d="M17.1479 31.169C17.0589 31.168 16.9685 31.178 16.8786 31.1999C11.4745 32.5182 6 35.2061 6 39.2498V44H42V39.2498C42 35.2061 36.5255 32.5182 31.1214 31.1999C31.0315 31.178 30.9411 31.168 30.8521 31.169L24 39L17.1479 31.169ZM35 37.3333C35 37.3333 33.6667 36.6667 33 36C32.3333 36.6667 31 37.3333 31 37.3333C31 37.3333 31.6983 40 33 40C34.3017 40 35 37.3333 35 37.3333Z" fill="#ffffff"/>
     <path d="M25.5 29H22.5C21.9477 29 21.5 29.4477 21.5 30V31.5858C21.5 31.851 21.6054 32.1054 21.7929 32.2929L22.5 33L21.5 36.5L24 41.5L26.5 36.5L25.5 32.5L25.9472 32.2764C26.286 32.107 26.5 31.7607 26.5 31.382V30C26.5 29.4477 26.0523 29 25.5 29Z" fill="#ffffff"/>
@@ -54,13 +59,15 @@
   <span>Protected by <b>SafeNet</b></span>
 `;
 
-  shadow.append(style, selo);
-  (document.body || document.documentElement).appendChild(host);
+    shadow.append(style, selo);
+    (document.body || document.documentElement).appendChild(host);
   }
 
-  chrome.storage.local.get("blockingSettings").then(({ blockingSettings = {} }) => {
-    setBadgeVisible(blockingSettings.serviceBadge ?? true);
-  });
+  chrome.storage.local
+    .get("blockingSettings")
+    .then(({ blockingSettings = {} }) => {
+      setBadgeVisible(blockingSettings.serviceBadge ?? true);
+    });
 
   const checked = new Set();
   const marked = new WeakSet();
@@ -112,6 +119,7 @@
         if (!blocked.has(url)) continue;
         marked.add(anchor);
         const notice = document.createElement("span");
+        await incrementSafetyCounter();
         notice.textContent = "Bloqued by SafeNet";
         notice.setAttribute("role", "note");
         notice.style.cssText =
@@ -166,6 +174,7 @@
       pattern.lastIndex = 0;
       const notice = document.createElement("span");
       notice.dataset.safenetBlockedWord = "true";
+      await incrementSafetyCounter();
       notice.setAttribute("aria-label", "Bloqued by SafeNet");
       let lastIndex = 0;
       for (const match of node.nodeValue.matchAll(pattern)) {
