@@ -8,11 +8,12 @@ async function resolveUrl(url) {
     type: "safenet-resolve-url",
     url,
   });
-  if (!response?.url) throw new Error(response?.error || "Could not resolve URL");
+  if (!response?.url)
+    throw new Error(response?.error || "Could not resolve URL");
   return response.url;
 }
 
-(() => {
+(async () => {
   let host;
   function setBadgeVisible(visible) {
     if (!visible) {
@@ -117,6 +118,7 @@ async function resolveUrl(url) {
 
   let hoveredLink = null;
   let tooltipRequest = 0;
+  let tooltipEnabled = true;
 
   function positionDestinationTooltip(link) {
     if (!link || !destinationTooltip.offsetWidth) return;
@@ -140,12 +142,21 @@ async function resolveUrl(url) {
     destinationArrow.style.left = `${Math.max(12, Math.min(rect.left + rect.width / 2 - left - 5, width - 22))}px`;
     destinationArrow.style.top = fitsBelow ? "-6px" : "auto";
     destinationArrow.style.bottom = fitsBelow ? "auto" : "-6px";
-    destinationArrow.style.transform = fitsBelow ? "rotate(45deg)" : "rotate(225deg)";
+    destinationArrow.style.transform = fitsBelow
+      ? "rotate(45deg)"
+      : "rotate(225deg)";
   }
+  chrome.storage.local
+    .get("blockingSettings")
+    .then(({ blockingSettings = {} }) => {
+      tooltipEnabled = blockingSettings.ballon ?? true;
+    })
+    .catch((error) => console.warn("Could not load balloon setting:", error));
 
   document.addEventListener(
     "pointerover",
     (event) => {
+      if (!tooltipEnabled) return;
       const link = event.target.closest?.("a[href]");
       if (!link || link === hoveredLink) return;
 
@@ -181,8 +192,14 @@ async function resolveUrl(url) {
     true,
   );
 
-  window.addEventListener("scroll", () => positionDestinationTooltip(hoveredLink), true);
-  window.addEventListener("resize", () => positionDestinationTooltip(hoveredLink));
+  window.addEventListener(
+    "scroll",
+    () => positionDestinationTooltip(hoveredLink),
+    true,
+  );
+  window.addEventListener("resize", () =>
+    positionDestinationTooltip(hoveredLink),
+  );
 
   document.addEventListener(
     "pointerout",
@@ -336,6 +353,12 @@ async function resolveUrl(url) {
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local" || !changes.blockingSettings) return;
+    tooltipEnabled = changes.blockingSettings.newValue?.ballon ?? true;
+    if (!tooltipEnabled) {
+      hoveredLink = null;
+      tooltipRequest += 1;
+      destinationTooltip.style.display = "none";
+    }
     setBadgeVisible(changes.blockingSettings.newValue?.serviceBadge ?? true);
     if (changes.blockingSettings.newValue?.pageLinkBlocking === false) {
       for (const [notice, anchor] of replaced) {

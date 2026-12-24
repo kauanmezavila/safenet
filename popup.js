@@ -246,8 +246,7 @@ if (document.getElementById("links")) {
 }
 
 async function loadSafetyCounter() {
-  const { safetyCounter = 0 } =
-    await chrome.storage.local.get("safetyCounter");
+  const { safetyCounter = 0 } = await chrome.storage.local.get("safetyCounter");
   const counter = document.getElementById("counter");
   if (counter) counter.textContent = `Countered threats: ${safetyCounter}`;
 }
@@ -329,6 +328,7 @@ const modeInput = document.getElementById("blocking-mode");
 const profileInput = document.getElementById("blocking-profile");
 const pageLinkBlockingInput = document.getElementById("page-link-blocking");
 const serviceBadgeInput = document.getElementById("service-badge");
+const ballonInput = document.getElementById("ballon");
 const scoreInput = document.getElementById("minimum-score");
 const blacklistInput = document.getElementById("custom-blacklist");
 const whitelistInput = document.getElementById("custom-whitelist");
@@ -376,6 +376,7 @@ if (settingsToggle && settingsPanel) {
       profileInput.value = blockingSettings.profile ?? "default";
       pageLinkBlockingInput.checked = blockingSettings.pageLinkBlocking ?? true;
       serviceBadgeInput.checked = blockingSettings.serviceBadge ?? true;
+      ballonInput.checked = blockingSettings.ballon ?? true;
       scoreInput.value = blockingSettings.minimumScore ?? 2;
       blacklistInput.value = textFromDomains(blockingSettings.blacklist);
       whitelistInput.value = textFromDomains(blockingSettings.whitelist);
@@ -395,6 +396,7 @@ if (settingsToggle && settingsPanel) {
         profile: profileInput.value,
         pageLinkBlocking: pageLinkBlockingInput.checked,
         serviceBadge: serviceBadgeInput.checked,
+        ballon: ballonInput.checked,
         minimumScore: score,
         blacklist: domainsFromText(blacklistInput.value),
         whitelist: domainsFromText(whitelistInput.value),
@@ -411,6 +413,7 @@ if (settingsToggle && settingsPanel) {
     modeInput.value = "standard";
     pageLinkBlockingInput.checked = false;
     serviceBadgeInput.checked = false;
+    ballonInput.checked = false;
     scoreInput.value = 20;
     blacklistInput.value = "";
     whitelistInput.value = "";
@@ -420,11 +423,13 @@ if (settingsToggle && settingsPanel) {
       modeInput.value = "standard";
       pageLinkBlockingInput.checked = true;
       serviceBadgeInput.checked = false;
+      ballonInput.checked = true;
       scoreInput.value = 0;
     } else if (profileInput.value === "kids") {
       modeInput.value = "imparcial";
       pageLinkBlockingInput.checked = true;
       serviceBadgeInput.checked = true;
+      ballonInput.checked = true;
       scoreInput.value = 0;
       whitelistInput.value = [
         // Education
@@ -646,6 +651,7 @@ if (settingsToggle && settingsPanel) {
     modeInput,
     pageLinkBlockingInput,
     serviceBadgeInput,
+    ballonInput,
     scoreInput,
     blacklistInput,
     whitelistInput,

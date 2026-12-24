@@ -25,6 +25,8 @@ With SafeNet, pre-estabilished sites can be bloqued, or you can just allow just 
 - Bad content censor
   - Suspicious links in pages get blocked
   - Bad words be censored too
+- Links redirects lookup in page
+  - Know exactly where the links in the page finishes
 - Profiles
   - Select a preset of blocking and use it right away
 - Settings
