@@ -1,5 +1,30 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oxanium:wght@400;500;600;700;800&display=swap");
 
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #242424 #111;
+}
+
+html::-webkit-scrollbar {
+  width: 8px;
+}
+
+html::-webkit-scrollbar-track {
+  background: #111;
+}
+
+html::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: #242424;
+  background-clip: padding-box;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: #242424;
+  background-clip: padding-box;
+}
+
 body {
   width: 300px;
   padding: 20px;
@@ -56,6 +81,8 @@ button.settings-toggle:focus-visible {
 .blocking-settings {
   max-height: 400px;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #242424 #1a1a1a;
   margin: 0 0 16px;
   padding: 14px;
   border: 1px solid #414141;
@@ -228,6 +255,8 @@ button.settings-toggle:focus-visible {
 .blocking-setting textarea {
   resize: vertical;
   min-height: 54px;
+  scrollbar-width: thin;
+  scrollbar-color: #242424 #222;
 }
 
 .settings-hint {
@@ -235,6 +264,35 @@ button.settings-toggle:focus-visible {
   color: #9ca3aa;
   font-size: 11px;
   line-height: 1.45;
+}
+
+#blocking-settings-panel::-webkit-scrollbar,
+.blocking-setting textarea::-webkit-scrollbar {
+  width: 8px;
+}
+
+#blocking-settings-panel::-webkit-scrollbar-track {
+  background: #1a1a1a;
+  border-radius: 8px;
+}
+
+.blocking-setting textarea::-webkit-scrollbar-track {
+  background: #222;
+  border-radius: 8px;
+}
+
+#blocking-settings-panel::-webkit-scrollbar-thumb,
+.blocking-setting textarea::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: #242424;
+  background-clip: padding-box;
+}
+
+#blocking-settings-panel::-webkit-scrollbar-thumb:hover,
+.blocking-setting textarea::-webkit-scrollbar-thumb:hover {
+  background: #242424;
+  background-clip: padding-box;
 }
 
 #settings-status {
