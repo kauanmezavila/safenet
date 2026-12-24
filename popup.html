@@ -57,6 +57,75 @@
             <option value="addict">Anti-Addict</option>
           </select>
         </div>
+        <details class="profile-creator">
+          <summary>Create a new profile</summary>
+          <div class="profile-creator-fields">
+            <div class="blocking-setting">
+              <label for="new-profile-name">Profile name</label>
+              <input
+                id="new-profile-name"
+                type="text"
+                maxlength="32"
+                placeholder="e.g. Reddit"
+              />
+            </div>
+            <div class="blocking-setting">
+              <label for="new-profile-mode">Blocking mode</label>
+              <select id="new-profile-mode">
+                <option value="standard">Standard</option>
+                <option value="imparcial">Imparcial (whitelist only)</option>
+              </select>
+            </div>
+            <div class="blocking-setting">
+              <label for="new-profile-score">Minimum automatic score</label>
+              <input
+                id="new-profile-score"
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                value="2"
+              />
+            </div>
+            <div class="blocking-setting blocking-setting-toggle">
+              <label for="new-profile-page-links">Block links on page</label>
+              <input id="new-profile-page-links" type="checkbox" checked />
+            </div>
+            <div class="blocking-setting blocking-setting-toggle">
+              <label for="new-profile-badge">Service badge</label>
+              <input id="new-profile-badge" type="checkbox" checked />
+            </div>
+            <div class="blocking-setting blocking-setting-toggle">
+              <label for="new-profile-balloon">Destination balloon</label>
+              <input id="new-profile-balloon" type="checkbox" checked />
+            </div>
+            <div class="blocking-setting">
+              <label for="new-profile-blacklist">Blacklist</label>
+              <textarea
+                id="new-profile-blacklist"
+                rows="3"
+                placeholder="knowm-scam.site&#10;strange.xyz"
+              ></textarea>
+            </div>
+            <div class="blocking-setting">
+              <label for="new-profile-whitelist">Whitelist</label>
+              <textarea
+                id="new-profile-whitelist"
+                rows="3"
+                placeholder="safe-one.site&#10;games.com"
+              ></textarea>
+            </div>
+            <div class="blocking-setting">
+              <label for="new-profile-words">Words to block</label>
+              <textarea
+                id="new-profile-words"
+                rows="3"
+                placeholder="bad word&#10;other bad word"
+              ></textarea>
+            </div>
+            <button id="save-new-profile" type="button">Save profile</button>
+          </div>
+        </details>
         <div class="blocking-setting">
           <label for="minimum-score">Minimun automatic score</label>
           <input
@@ -64,7 +133,7 @@
             type="number"
             min="0"
             max="100"
-            step="0.1"
+            step="1"
             value="2"
           />
         </div>

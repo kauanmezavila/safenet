@@ -349,6 +349,15 @@ function textFromDomains(domains) {
   return Array.isArray(domains) ? domains.join("\n") : "";
 }
 
+function profileIdFromName(name) {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 const antiAddictListUrl =
   "https://raw.githubusercontent.com/Bon-Appetit/porn-domains/refs/heads/main/block.2fd6f376e3.e79328.txt";
 let antiAddictListPromise;
@@ -366,21 +375,57 @@ function loadAntiAddictList() {
 }
 
 if (settingsToggle && settingsPanel) {
+  const profileCreator = document.querySelector(".profile-creator");
+  const newProfileNameInput = document.getElementById("new-profile-name");
+  const newProfileModeInput = document.getElementById("new-profile-mode");
+  const newProfileScoreInput = document.getElementById("new-profile-score");
+  const newProfilePageLinksInput = document.getElementById("new-profile-page-links");
+  const newProfileBadgeInput = document.getElementById("new-profile-badge");
+  const newProfileBalloonInput = document.getElementById("new-profile-balloon");
+  const newProfileBlacklistInput = document.getElementById("new-profile-blacklist");
+  const newProfileWhitelistInput = document.getElementById("new-profile-whitelist");
+  const newProfileWordsInput = document.getElementById("new-profile-words");
+  const saveNewProfileButton = document.getElementById("save-new-profile");
+
+  function renderCustomProfiles(customProfiles = {}) {
+    profileInput
+      .querySelectorAll("option[data-custom-profile]")
+      .forEach((option) => option.remove());
+    for (const [id, profile] of Object.entries(customProfiles)) {
+      if (!profile?.name || !profile?.settings) continue;
+      const option = document.createElement("option");
+      option.value = `custom:${id}`;
+      option.textContent = profile.name;
+      option.dataset.customProfile = "true";
+      profileInput.appendChild(option);
+    }
+  }
+
+  function setSettingsInputs(settings = {}) {
+    modeInput.value = settings.mode ?? "standard";
+    pageLinkBlockingInput.checked = settings.pageLinkBlocking ?? true;
+    serviceBadgeInput.checked = settings.serviceBadge ?? true;
+    ballonInput.checked = settings.ballon ?? true;
+    scoreInput.value = settings.minimumScore ?? 2;
+    blacklistInput.value = textFromDomains(settings.blacklist);
+    whitelistInput.value = textFromDomains(settings.whitelist);
+    blockedWordsInput.value = textFromDomains(settings.blockedWords);
+  }
+
   settingsToggle.addEventListener("click", async () => {
     settingsPanel.hidden = !settingsPanel.hidden;
     settingsToggle.setAttribute("aria-expanded", String(!settingsPanel.hidden));
     if (!settingsPanel.hidden) {
-      const { blockingSettings = {} } =
-        await chrome.storage.local.get("blockingSettings");
-      modeInput.value = blockingSettings.mode ?? "standard";
+      const {
+        blockingSettings = {},
+        customProfiles = {},
+      } = await chrome.storage.local.get([
+        "blockingSettings",
+        "customProfiles",
+      ]);
+      renderCustomProfiles(customProfiles);
       profileInput.value = blockingSettings.profile ?? "default";
-      pageLinkBlockingInput.checked = blockingSettings.pageLinkBlocking ?? true;
-      serviceBadgeInput.checked = blockingSettings.serviceBadge ?? true;
-      ballonInput.checked = blockingSettings.ballon ?? true;
-      scoreInput.value = blockingSettings.minimumScore ?? 2;
-      blacklistInput.value = textFromDomains(blockingSettings.blacklist);
-      whitelistInput.value = textFromDomains(blockingSettings.whitelist);
-      blockedWordsInput.value = textFromDomains(blockingSettings.blockedWords);
+      setSettingsInputs(blockingSettings);
     }
   });
 
@@ -390,21 +435,93 @@ if (settingsToggle && settingsPanel) {
       settingsStatus.textContent = "Set a valid score between 0-100";
       return;
     }
-    await chrome.storage.local.set({
-      blockingSettings: {
-        mode: modeInput.value,
-        profile: profileInput.value,
-        pageLinkBlocking: pageLinkBlockingInput.checked,
-        serviceBadge: serviceBadgeInput.checked,
-        ballon: ballonInput.checked,
-        minimumScore: score,
-        blacklist: domainsFromText(blacklistInput.value),
-        whitelist: domainsFromText(whitelistInput.value),
-        blockedWords: domainsFromText(blockedWordsInput.value),
-      },
-    });
+    const blockingSettings = {
+      mode: modeInput.value,
+      profile: profileInput.value,
+      pageLinkBlocking: pageLinkBlockingInput.checked,
+      serviceBadge: serviceBadgeInput.checked,
+      ballon: ballonInput.checked,
+      minimumScore: score,
+      blacklist: domainsFromText(blacklistInput.value),
+      whitelist: domainsFromText(whitelistInput.value),
+      blockedWords: domainsFromText(blockedWordsInput.value),
+    };
+    const updates = { blockingSettings };
+    if (profileInput.value.startsWith("custom:")) {
+      const id = profileInput.value.slice("custom:".length);
+      const { customProfiles = {} } =
+        await chrome.storage.local.get("customProfiles");
+      if (customProfiles[id]) {
+        updates.customProfiles = {
+          ...customProfiles,
+          [id]: { ...customProfiles[id], settings: blockingSettings },
+        };
+      }
+    }
+    await chrome.storage.local.set(updates);
     settingsStatus.textContent = "Preferences saved";
   };
+
+  saveNewProfileButton.addEventListener("click", async () => {
+    const name = newProfileNameInput.value.trim();
+    const score = Number(newProfileScoreInput.value);
+    if (!name) {
+      settingsStatus.textContent = "Enter a profile name";
+      newProfileNameInput.focus();
+      return;
+    }
+    if (!Number.isFinite(score) || score < 0 || score > 100) {
+      settingsStatus.textContent = "Set a valid score between 0-100";
+      newProfileScoreInput.focus();
+      return;
+    }
+
+    const { customProfiles = {} } =
+      await chrome.storage.local.get("customProfiles");
+    if (
+      Object.values(customProfiles).some(
+        (profile) => profile?.name?.toLowerCase() === name.toLowerCase(),
+      ) ||
+      [...profileInput.options].some(
+        (option) => option.textContent.toLowerCase() === name.toLowerCase(),
+      )
+    ) {
+      settingsStatus.textContent = "A profile with this name already exists";
+      return;
+    }
+
+    const baseId = profileIdFromName(name) || "profile";
+    let id = baseId;
+    let suffix = 2;
+    while (customProfiles[id]) id = `${baseId}-${suffix++}`;
+    const profileKey = `custom:${id}`;
+    const settings = {
+      mode: newProfileModeInput.value,
+      profile: profileKey,
+      pageLinkBlocking: newProfilePageLinksInput.checked,
+      serviceBadge: newProfileBadgeInput.checked,
+      ballon: newProfileBalloonInput.checked,
+      minimumScore: score,
+      blacklist: domainsFromText(newProfileBlacklistInput.value),
+      whitelist: domainsFromText(newProfileWhitelistInput.value),
+      blockedWords: domainsFromText(newProfileWordsInput.value),
+    };
+
+    const updatedProfiles = {
+      ...customProfiles,
+      [id]: { name, settings },
+    };
+    await chrome.storage.local.set({ customProfiles: updatedProfiles });
+    renderCustomProfiles(updatedProfiles);
+    profileInput.value = profileKey;
+    setSettingsInputs(settings);
+    profileChangeVersion += 1;
+    settingsEditVersion += 1;
+    await saveSettings();
+    profileCreator.open = false;
+    newProfileNameInput.value = "";
+    settingsStatus.textContent = `Profile “${name}” saved`;
+  });
 
   profileInput.addEventListener("change", async () => {
     const currentProfileChange = ++profileChangeVersion;
@@ -419,7 +536,20 @@ if (settingsToggle && settingsPanel) {
     whitelistInput.value = "";
     blockedWordsInput.value = "";
 
-    if (profileInput.value === "strict") {
+    if (profileInput.value.startsWith("custom:")) {
+      const id = profileInput.value.slice("custom:".length);
+      const { customProfiles = {} } =
+        await chrome.storage.local.get("customProfiles");
+      if (currentProfileChange !== profileChangeVersion) return;
+      const customProfile = customProfiles[id];
+      if (!customProfile?.settings) {
+        settingsStatus.textContent = "Could not find this custom profile";
+        return;
+      }
+      setSettingsInputs(customProfile.settings);
+      await saveSettings();
+      return;
+    } else if (profileInput.value === "strict") {
       modeInput.value = "standard";
       pageLinkBlockingInput.checked = true;
       serviceBadgeInput.checked = false;

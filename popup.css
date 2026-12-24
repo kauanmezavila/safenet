@@ -1,5 +1,11 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oxanium:wght@400;500;600;700;800&display=swap");
 
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 html {
   scrollbar-width: thin;
   scrollbar-color: #242424 #111;
@@ -98,6 +104,41 @@ button.settings-toggle:focus-visible {
   margin: 0 0 12px;
   color: #74c7ff;
   font-size: 15px;
+}
+
+.profile-creator {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #414141;
+}
+
+.profile-creator summary {
+  color: #74c7ff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile-creator-fields {
+  padding-top: 4px;
+}
+
+.profile-creator-fields button {
+  margin-top: 14px;
+  margin-bottom: 4px;
+  padding: 9px;
+}
+
+.profile-creator-fields input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px;
+  border: 1px solid #555;
+  border-radius: 5px;
+  background: #222;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
 }
 
 .blocking-setting {
