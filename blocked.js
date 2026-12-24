@@ -3,6 +3,8 @@ if (blockedUrl) {
   document.getElementById("url").textContent = blockedUrl;
 }
 
+document.getElementById("why").href = chrome.runtime.getURL("why.html");
+
 const rain = new MatrixRain("#hero");
 const defaultRainSettings = {
   theme: "binary",

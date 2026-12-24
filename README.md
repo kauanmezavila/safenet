@@ -38,7 +38,7 @@ With SafeNet, pre-estabilished sites can be bloqued, or you can just allow just 
 # Sources
 
 - URL verication
-  - `https://api.destroy.tools/v1/check`
+  - `https://api.destroy.tools/#check`
   - `https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt`
 
 - Anti-Addict Blacklist

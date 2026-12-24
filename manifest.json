@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SafeNet",
   "version": "1.0.0",
-  "description": "A safer intenet. Always",
+  "description": "A safer intenet. Always.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "SafeNet"
