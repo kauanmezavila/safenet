@@ -29,6 +29,7 @@ With SafeNet, pre-estabilished sites can be bloqued, or you can just allow just 
   - Know exactly where the links in the page finishes
 - Profiles
   - Select a preset of blocking and use it right away
+  - Create your own profile
 - Settings
   - Set Whitelists, Blacklists and minimun score for blocking
   - Set imparcial mode, here only Whitelisted sites may pass

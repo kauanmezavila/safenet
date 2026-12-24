@@ -6,6 +6,8 @@
     <link rel="icon" href="/icon128.png" type="image/x-icon" />
     <title>SafeNet</title>
     <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oxanium:wght@400;500;600;700;800&display=swap");
+
       body {
         max-width: 720px;
         margin: 48px auto;
@@ -20,8 +22,32 @@
         background: #fff4d6;
         border-left: 4px solid #d99500;
       }
+      .logo {
+        color: #74c7ff;
+        font-family: "Oxanium", sans-serif;
+        font-weight: 700;
+        margin-bottom: 0px;
+        margin-top: 15px;
+        z-index: 1;
+      }
+      .sub {
+        margin-top: -10px;
+      }
       li {
         margin: 12px 0;
+      }
+      span {
+        display: inline-block;
+      }
+
+      .logo-span {
+        margin-left: 0px;
+        margin-right: 37%;
+      }
+
+      .desc {
+        margin-top: -10px;
+        font-size: 15px;
       }
     </style>
   </head>
@@ -92,5 +118,19 @@
       kmlresearchlabs@gmail.com (or click
       <a href="mailto:kmlresearchlabs@gmail.com">here</a>)
     </p>
+    <hr />
+    <div>
+      <span class="logo-span">
+        <h1 class="logo">SafeNet</h1>
+        <p class="sub">A safer internet. Always.</p>
+      </span>
+      <span class="desc">
+        <p>
+          This extension was created, developed <br />and maitened by Kauan M.
+          under KML<br />
+          Research Labs following the MIT License.
+        </p>
+      </span>
+    </div>
   </body>
 </html>

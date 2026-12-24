@@ -37,7 +37,9 @@ body {
   margin: 0;
   background: #111;
   color: #ffffff;
-  font-family: "Inter", Arial, sans-serif;
+  font:
+    16px/1.6 system-ui,
+    sans-serif;
   border-radius: 12px;
   box-sizing: border-box;
 }
@@ -51,6 +53,10 @@ body h1 {
 
 body p {
   margin-bottom: 18px;
+}
+
+.sub {
+  margin-top: 0px;
 }
 
 .popup-header {
