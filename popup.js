@@ -67,6 +67,25 @@ function createList(itens, containerId) {
   document.getElementById(containerId).appendChild(ul);
 }
 
+async function fetchRawList(url) {
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+
+  const content = await response.text();
+
+  return [
+    ...new Set(
+      content
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line && !line.startsWith("#")),
+    ),
+  ];
+}
+
 function createLinks(itens, containerId) {
   const container = document.getElementById(containerId);
   container.replaceChildren();
@@ -296,6 +315,7 @@ const settingsToggle = document.getElementById("blocking-settings-toggle");
 const settingsPanel = document.getElementById("blocking-settings-panel");
 const settingsStatus = document.getElementById("settings-status");
 const modeInput = document.getElementById("blocking-mode");
+const profileInput = document.getElementById("blocking-profile");
 const pageLinkBlockingInput = document.getElementById("page-link-blocking");
 const serviceBadgeInput = document.getElementById("service-badge");
 const scoreInput = document.getElementById("minimum-score");
@@ -318,6 +338,22 @@ function textFromDomains(domains) {
   return Array.isArray(domains) ? domains.join("\n") : "";
 }
 
+const antiAddictListUrl =
+  "https://raw.githubusercontent.com/Bon-Appetit/porn-domains/refs/heads/main/block.2fd6f376e3.e79328.txt";
+let antiAddictListPromise;
+let profileChangeVersion = 0;
+let settingsEditVersion = 0;
+
+function loadAntiAddictList() {
+  if (!antiAddictListPromise) {
+    antiAddictListPromise = fetchRawList(antiAddictListUrl).catch((error) => {
+      antiAddictListPromise = null;
+      throw error;
+    });
+  }
+  return antiAddictListPromise;
+}
+
 if (settingsToggle && settingsPanel) {
   settingsToggle.addEventListener("click", async () => {
     settingsPanel.hidden = !settingsPanel.hidden;
@@ -326,6 +362,7 @@ if (settingsToggle && settingsPanel) {
       const { blockingSettings = {} } =
         await chrome.storage.local.get("blockingSettings");
       modeInput.value = blockingSettings.mode ?? "standard";
+      profileInput.value = blockingSettings.profile ?? "default";
       pageLinkBlockingInput.checked = blockingSettings.pageLinkBlocking ?? true;
       serviceBadgeInput.checked = blockingSettings.serviceBadge ?? true;
       scoreInput.value = blockingSettings.minimumScore ?? 2;
@@ -344,6 +381,7 @@ if (settingsToggle && settingsPanel) {
     await chrome.storage.local.set({
       blockingSettings: {
         mode: modeInput.value,
+        profile: profileInput.value,
         pageLinkBlocking: pageLinkBlockingInput.checked,
         serviceBadge: serviceBadgeInput.checked,
         minimumScore: score,
@@ -355,6 +393,243 @@ if (settingsToggle && settingsPanel) {
     settingsStatus.textContent = "Preferences saved";
   };
 
+  profileInput.addEventListener("change", async () => {
+    const currentProfileChange = ++profileChangeVersion;
+    // Every profile starts from the same baseline so settings from the
+    // previously selected profile do not leak into this one.
+    modeInput.value = "standard";
+    pageLinkBlockingInput.checked = false;
+    serviceBadgeInput.checked = false;
+    scoreInput.value = 20;
+    blacklistInput.value = "";
+    whitelistInput.value = "";
+    blockedWordsInput.value = "";
+
+    if (profileInput.value === "strict") {
+      modeInput.value = "standard";
+      pageLinkBlockingInput.checked = true;
+      serviceBadgeInput.checked = false;
+      scoreInput.value = 0;
+    } else if (profileInput.value === "kids") {
+      modeInput.value = "imparcial";
+      pageLinkBlockingInput.checked = true;
+      serviceBadgeInput.checked = true;
+      scoreInput.value = 0;
+      whitelistInput.value = [
+        // Education
+        "khanacademy.org",
+        "britannica.com",
+        "nationalgeographic.com",
+        "kids.nationalgeographic.com",
+        "education.com",
+        "pbs.org",
+        "pbskids.org",
+        "scholastic.com",
+        "discoveryeducation.com",
+        "ck12.org",
+        "ted.com",
+        "teded.com",
+        "duolingo.com",
+        "quizlet.com",
+        "brainpop.com",
+        "abcya.com",
+        "starfall.com",
+        "funbrain.com",
+        "coolmathgames.com",
+        "prodigygame.com",
+        "ixl.com",
+
+        // Science & Space
+        "nasa.gov",
+        "spaceplace.nasa.gov",
+        "noaa.gov",
+        "science.nasa.gov",
+        "nationalgeographic.org",
+        "kids.frontiersin.org",
+        "sciencenewsexplores.org",
+        "howstuffworks.com",
+        "sciencebuddies.org",
+
+        // Programming & Technology
+        "scratch.mit.edu",
+        "code.org",
+        "tinkercad.com",
+        "raspberrypi.org",
+        "microbit.org",
+        "minecraft.education",
+
+        // Reading & Literature
+        "storylineonline.net",
+        "oxfordowl.co.uk",
+        "getepic.com",
+        "readworks.org",
+        "readingrockets.org",
+        "projectgutenberg.org",
+        "gutenberg.org",
+        "openlibrary.org",
+
+        // Languages
+        "learnenglishkids.britishcouncil.org",
+        "britishcouncil.org",
+        "wordreference.com",
+
+        // Museums & Culture
+        "metmuseum.org",
+        "si.edu",
+        "amnh.org",
+        "museums.eu",
+        "googleartsandculture.com",
+
+        // Government & International Organizations
+        "un.org",
+        "unicef.org",
+        "who.int",
+        "europa.eu",
+        "gov.uk",
+        "usa.gov",
+        "ibge.gov.br",
+      ];
+      blockedWordsInput.value = [
+        // American English - profanity
+        "fuck",
+        "fucking",
+        "fucked",
+        "fucker",
+        "motherfucker",
+        "shit",
+        "shitty",
+        "bullshit",
+        "bitch",
+        "bitches",
+        "bastard",
+        "asshole",
+        "arsehole",
+        "dick",
+        "dickhead",
+        "pussy",
+        "cunt",
+        "cock",
+        "prick",
+        "twat",
+        "damn",
+        "goddamn",
+        "crap",
+        "piss",
+        "pissed",
+        "jackass",
+        "dumbass",
+        "dipshit",
+        "douchebag",
+
+        // Insults
+        "idiot",
+        "moron",
+        "stupid",
+        "loser",
+        "scumbag",
+        "jerk",
+        "retard",
+        "retarded",
+        "imbecile",
+        "freak",
+        "worthless",
+        "pathetic",
+
+        // Sexual profanity
+        "porn",
+        "porno",
+        "pornography",
+        "xxx",
+        "hentai",
+        "erotic",
+        "nsfw",
+
+        // Threats and harassment
+        "kill yourself",
+        "kys",
+        "go die",
+        "hate you",
+        "i will hurt you",
+
+        // Spanish
+        "mierda",
+        "joder",
+        "cabrón",
+        "cabrona",
+        "puta",
+        "puto",
+        "pendejo",
+        "pendeja",
+        "coño",
+        "verga",
+        "chingada",
+        "chingar",
+
+        // Portuguese
+        "merda",
+        "porra",
+        "caralho",
+        "foda",
+        "foder",
+        "bosta",
+        "babaca",
+        "arrombado",
+
+        // French
+        "merde",
+        "putain",
+        "connard",
+        "connasse",
+        "salope",
+        "enculé",
+
+        // German
+        "scheiße",
+        "arschloch",
+        "fotze",
+        "wichser",
+
+        // Italian
+        "cazzo",
+        "stronzo",
+        "merda",
+        "puttana",
+
+        // Russian transliterations
+        "blyat",
+        "suka",
+        "khuy",
+        "pidor",
+      ];
+    } else if (profileInput.value === "addict") {
+      pageLinkBlockingInput.checked = true;
+      const editVersionWhenLoadingStarted = settingsEditVersion;
+      await saveSettings();
+      settingsStatus.textContent = "Anti-Addict selected; loading blocklist…";
+
+      loadAntiAddictList()
+        .then(async (domains) => {
+          if (
+            currentProfileChange !== profileChangeVersion ||
+            profileInput.value !== "addict" ||
+            editVersionWhenLoadingStarted !== settingsEditVersion
+          ) return;
+
+          await chrome.storage.local.set({ antiAddictBlacklist: domains });
+          settingsStatus.textContent = "Anti-Addict blocklist loaded";
+        })
+        .catch((error) => {
+          if (currentProfileChange !== profileChangeVersion) return;
+          console.error("Could not load Anti-Addict blocklist:", error);
+          settingsStatus.textContent =
+            "Anti-Addict selected, but its blocklist could not be loaded";
+        });
+      return;
+    }
+
+    await saveSettings();
+  });
+
   for (const input of [
     modeInput,
     pageLinkBlockingInput,
@@ -364,6 +639,9 @@ if (settingsToggle && settingsPanel) {
     whitelistInput,
     blockedWordsInput,
   ]) {
-    input.addEventListener("change", saveSettings);
+    input.addEventListener("change", () => {
+      settingsEditVersion += 1;
+      saveSettings();
+    });
   }
 }

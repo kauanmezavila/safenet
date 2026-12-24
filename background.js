@@ -70,6 +70,41 @@ function domainMatches(hostname, entries) {
   });
 }
 
+let antiAddictDomainSet;
+
+function domainMatchesAntiAddict(hostname, entries) {
+  if (!antiAddictDomainSet) {
+    antiAddictDomainSet = new Set(
+      (Array.isArray(entries) ? entries : [])
+        .map(normalizeDomain)
+        .filter(Boolean),
+    );
+  }
+
+  let domain = normalizeDomain(hostname);
+  while (domain) {
+    if (antiAddictDomainSet.has(domain)) return true;
+    const separator = domain.indexOf(".");
+    if (separator < 0) break;
+    domain = domain.slice(separator + 1);
+  }
+  return false;
+}
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === "local" && changes.antiAddictBlacklist) {
+    antiAddictDomainSet = undefined;
+  }
+});
+
+function isBlockedByBlacklist(hostname, settings, antiAddictBlacklist) {
+  return (
+    domainMatches(hostname, settings.blacklist) ||
+    (settings.profile === "addict" &&
+      domainMatchesAntiAddict(hostname, antiAddictBlacklist))
+  );
+}
+
 function redirectToBlockedPage(tabId, url) {
   const blockedUrl = new URL(chrome.runtime.getURL("blocked.html"));
   blockedUrl.searchParams.set("url", url);
@@ -83,7 +118,13 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   const checkedUrl = tab.url;
   let check;
   check = (async () => {
-    const { blockingSettings = {} } = await chrome.storage.local.get("blockingSettings");
+    const {
+      blockingSettings = {},
+      antiAddictBlacklist = [],
+    } = await chrome.storage.local.get([
+      "blockingSettings",
+      "antiAddictBlacklist",
+    ]);
     const hostname = new URL(checkedUrl).hostname;
 
     // A whitelist entry is an explicit exception and takes precedence.
@@ -94,7 +135,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
       return redirectToBlockedPage(tabId, checkedUrl);
     }
 
-    if (domainMatches(hostname, blockingSettings.blacklist)) {
+    if (isBlockedByBlacklist(hostname, blockingSettings, antiAddictBlacklist)) {
       return redirectToBlockedPage(tabId, checkedUrl);
     }
 
@@ -127,7 +168,13 @@ chrome.tabs.onRemoved.addListener((tabId) => pendingChecks.delete(tabId));
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type !== "safenet-check-page-links" || !Array.isArray(message.urls)) return;
   (async () => {
-    const { blockingSettings = {} } = await chrome.storage.local.get("blockingSettings");
+    const {
+      blockingSettings = {},
+      antiAddictBlacklist = [],
+    } = await chrome.storage.local.get([
+      "blockingSettings",
+      "antiAddictBlacklist",
+    ]);
     if (blockingSettings.pageLinkBlocking === false) {
       sendResponse({ results: [] });
       return;
@@ -138,7 +185,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const url = new URL(value);
         if (!["http:", "https:"].includes(url.protocol)) return { url: value, blocked: false };
         if (domainMatches(url.hostname, blockingSettings.whitelist)) return { url: value, blocked: false };
-        if (blockingSettings.mode === "imparcial" || domainMatches(url.hostname, blockingSettings.blacklist)) {
+        if (
+          blockingSettings.mode === "imparcial" ||
+          isBlockedByBlacklist(url.hostname, blockingSettings, antiAddictBlacklist)
+        ) {
           return { url: value, blocked: true };
         }
         const data = await consultUrl(value);

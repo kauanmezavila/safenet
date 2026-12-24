@@ -21,6 +21,8 @@ Well, SafeNet is a project born to companion you on every site and if a treat ap
 - Bad content censor
   - Suspicious links in pages get blocked
   - Bad words be censored too
+- Profiles
+  - Select a preset of blocking and use it right away
 - Settings
   - Set Whitelists, Blacklists and minimun score for blocking
   - Set imparcial mode, here only Whitelisted sites may pass
