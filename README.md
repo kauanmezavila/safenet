@@ -1,6 +1,8 @@
 <div align="center">
   <h1>SafeNet</h1>
   <p>A safer internet. Always</p>
+  <img src="https://imgs.search.brave.com/xNm3IiFO69eZsQZgEBJckwtPO9YTN-aHy52KpF-kZ5U/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWcu/bWFnbmlmaWMuY29t/L3ByZW1pdW0tcGhv/dG8vZW5zdXJpbmct/ZGlnaXRhbC1zYWZl/dHktd29ya2luZy1v/bmxpbmUtc2VjdXJp/dHktc3lzdGVtLXdp/dGgtc2hpZWxkLWNo/ZWNrbWFyay1pY29u/c18xMDU4NzI0LTE1/NTE4LmpwZz9nYT1H/QTEuMS42NDQ4OTQw/MTMuMTc4NjI3MTI1/OCZzZW10PWFpc19o/eWJyaWQmdz03NDAm/cT04MA">
+  <hr>
 </div>
 
 # What it is
