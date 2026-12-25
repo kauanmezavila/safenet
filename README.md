@@ -5,13 +5,16 @@
 
 # What it is
 
-Tired of suspicious links getting more advance day by day? (like `rnicrosoft.com`?)
-Suspicious about a link?
+Tired of suspicious links getting more advance day by day?
+Can't pre-verifie every website that you enters?
 Don't want your kid seeing bad words or sites?
 
-Well, SafeNet is a project born to companion you on every site and if a treat appears, it may take the best protocol
+Well, SafeNet is a project born to companion you and if a treat appears, it may take the best protocol
 
 With SafeNet, pre-estabilished sites can be bloqued, or you can just allow just a few sites; or even, you can censor certain types of words.
+A page contais suspicious links? SafeNet blocks it. Want to know where a URL you leave you in? SafeNet shows you. All this in ONE extension.
+
+The best part? Fully open-sourced extremely simples stack, good for modifications and validation.
 
 # Resources
 
@@ -35,6 +38,15 @@ With SafeNet, pre-estabilished sites can be bloqued, or you can just allow just 
   - Set imparcial mode, here only Whitelisted sites may pass
   - Set bloqued bad words to censor
   - Set if you want or not the links being bloqued
+
+# About devs
+
+This project use a really simple stack, nothing too complex; its just JS, HTML and CSS.
+
+Mostly of the coding APIs are used by default the Chrome ones.
+
+The only API used for code logic is from [Destroy](https://api.destroy.tools/#check),
+other from-web resources are Github lists and Google Fonts, nothing special.
 
 # Sources
 
